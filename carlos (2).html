@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#EFECE3">
+<title>Dorjan · Contacto</title>
+<style>
+  html,body{height:100%;margin:0;background:#EFECE3;color:#2C2324;font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif}
+  body{display:flex;align-items:center;justify-content:center}
+  p{font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.6}
+  a{color:inherit}
+</style>
+</head>
+<body>
+<p id="msg">Cargando…</p>
+<script>
+/* Entrada fija del QR de Dorjan. No hace falta volver a tocar este archivo.
+   Busca en el repositorio la versión más reciente «carlos-vAAAAMMDD-HHMM.html» y abre esa.
+   RESPALDO: si GitHub no responde, abre la versión indicada aquí abajo. */
+const RESPALDO = 'carlos-v20261204-0944.html';
+const API = 'https://api.github.com/repos/DorjanSistemasOficina/dorjan-contacto/contents/';
+const PATRON = /^carlos-v(\d{8}-\d{4})(?: \(\d+\))?\.html$/;
+
+function ir(nombre) { location.replace(encodeURIComponent(nombre) + (location.hash || '')); }
+
+async function existe(nombre) {
+  try { const r = await fetch(encodeURIComponent(nombre), { method: 'HEAD', cache: 'no-store' }); return r.ok; }
+  catch (e) { return false; }
+}
+
+(async () => {
+  let candidatas = [];
+  try {
+    const r = await fetch(API, { cache: 'no-store' });
+    if (r.ok) {
+      candidatas = (await r.json()).map((f) => f.name).filter((n) => PATRON.test(n))
+        .sort((a, b) => a.match(PATRON)[1] === b.match(PATRON)[1] ? a.localeCompare(b) : a.match(PATRON)[1].localeCompare(b.match(PATRON)[1]))
+        .reverse();
+    }
+  } catch (e) { /* sin conexión con la API: se usa el respaldo */ }
+  if (!candidatas.includes(RESPALDO)) candidatas.push(RESPALDO);
+  for (const n of candidatas) { if (await existe(n)) return ir(n); }   // la recién subida puede tardar 1-2 min en publicarse
+  ir(RESPALDO);
+})();
+</script>
+<noscript><p><a href="carlos-v20261204-0944.html">Abrir contacto de Dorjan</a></p></noscript>
+</body>
+</html>
