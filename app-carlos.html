@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dorjan</title>
+<!--APP-->
+<meta name="theme-color" content="#2C2324">
+<link rel="manifest" href="app-carlos.webmanifest">
+<link rel="apple-touch-icon" href="icono-dorjan-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icono-dorjan-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dorjan">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<!--/APP-->
+<style>
+  html,body{height:100%;margin:0;background:#2C2324}
+  body{display:flex;align-items:center;justify-content:center}
+  img{width:120px;height:120px;opacity:.9}
+</style>
+</head>
+<body>
+<img src="icono-dorjan-192.png" alt="Dorjan">
+<script>
+/* App de pantalla de inicio de Dorjan (carlos). No hace falta volver a tocar este archivo:
+   carga siempre la versión más reciente «carlos-vAAAAMMDD-HHMM.html» y abre la pantalla del QR.
+   Sin cobertura, abre la última que se guardó en el móvil. */
+const RESPALDO = 'carlos-v20261204-1024.html';
+const API = 'https://api.github.com/repos/DorjanSistemasOficina/dorjan-contacto/contents/';
+const PATRON = /^carlos\-v(\d{8}-\d{4})(?: \(\d+\))?\.html$/;
+const CABECERA = document.head.innerHTML.split('<!--APP-->')[1].split('<!--/APP-->')[0];
+
+function abrir(nombre, html) {
+  const extra = CABECERA + '<script>(function(){try{if(!("serviceWorker" in navigator))return;' +
+    'navigator.serviceWorker.register("sw-dorjan.js").then(function(){return navigator.serviceWorker.ready}).then(function(r){' +
+    'r.active&&r.active.postMessage({guardar:[location.href.split("#")[0],"' + API + '",new URL("' + encodeURIComponent(nombre) + '",location.href).href,' +
+    '"icono-dorjan-180.png","icono-dorjan-192.png","icono-dorjan-512.png","app-carlos.webmanifest",' +
+    '"https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"].map(function(u){return new URL(u,location.href).href})})})}catch(e){}})();<\/script>';
+  html = html.replace(/<meta name="theme-color"[^>]*>/i, '').replace(/<head>/i, '<head>' + extra);
+  document.open(); document.write(html); document.close();
+}
+
+(async () => {
+  let candidatas = [];
+  try {
+    const r = await fetch(API, { cache: 'no-store' });
+    if (r.ok) candidatas = (await r.json()).map((f) => f.name).filter((n) => PATRON.test(n))
+      .sort((a, b) => a.match(PATRON)[1] === b.match(PATRON)[1] ? a.localeCompare(b) : a.match(PATRON)[1].localeCompare(b.match(PATRON)[1])).reverse();
+  } catch (e) {}
+  if (!candidatas.includes(RESPALDO)) candidatas.push(RESPALDO);
+  for (const n of candidatas) {
+    try { const r = await fetch(encodeURIComponent(n), { cache: 'no-store' }); if (r.ok) return abrir(n, await r.text()); } catch (e) {}
+  }
+  document.body.innerHTML = '<p style="color:#EFECE3;font:11px Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.7;text-align:center;padding:0 24px">Sin conexión.<br>Abre la app una vez con cobertura para guardarla.</p>';
+})();
+</script>
+</body>
+</html>
